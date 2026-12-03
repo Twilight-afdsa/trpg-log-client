@@ -8,20 +8,21 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import AuthCallbackHandler from './components/AuthCallbackHandler';
+
+// Layouts
+import AppLayout from './components/AppLayout';
+import PublicLayout from './components/PublicLayout';
+
+// Pages
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
-// Pages
-import HomePage from './pages/HomePage';
-import ListPage from './pages/ListPage';
-import DetailPage from './pages/DetailPage';
-import PopularPage from './pages/PopularPage';
-import AdminPage from './pages/AdminPage';
-import SubmissionsPage from './pages/SubmissionsPage';
-import SubmitPage from './pages/SubmitPage';
-
-// Components
-import Header from './components/Header';
+import CalendarPage from './pages/CalendarPage';
+import PollsPage from './pages/PollsPage';
+import RecordsPage from './pages/RecordsPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminUsersPage from './pages/AdminUsersPage';
 import NotFound from './components/NotFound';
 
 // Styles
@@ -46,27 +47,24 @@ function App() {
       <AuthProvider>
       <HashRouter>
         <GlobalStyles />
-        <div className="app">
-          <Header />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/list" element={<ListPage />} />
-              <Route path="/restaurant/:id" element={<DetailPage />} />
-              <Route path="/popular" element={<PopularPage />} />
-              <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
-              <Route path="/submissions" element={<AdminRoute><SubmissionsPage /></AdminRoute>} />
-              <Route path="/submit" element={<ProtectedRoute><SubmitPage /></ProtectedRoute>} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <footer className="footer">
-            <p>© 2026 Ajou Campus Foodmap | Made with React</p>
-          </footer>
-        </div>
+        <Routes>
+          {/* 비로그인 화면: 사이드바 없는 상단바 레이아웃 (/p/:token, /u/:id도 이후 여기에 추가) */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<RegisterPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          {/* 로그인 후 화면: 왼쪽 사이드바 레이아웃 */}
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+            <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
+            <Route path="/polls" element={<ProtectedRoute><PollsPage /></ProtectedRoute>} />
+            <Route path="/records" element={<ProtectedRoute><RecordsPage /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
+          </Route>
+        </Routes>
         <ToastContainer
           position="bottom-right"
           autoClose={3000}

@@ -19,6 +19,7 @@ export default function RegisterPage() {
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
   return <AccountPanel>
     <h2>이메일 회원가입</h2>
+    <p className="muted">가입하면 세션 일정 조율과 플레이 기록을 바로 시작할 수 있습니다.</p>
     {!authConfigured && <p role="alert">Supabase 환경변수를 설정한 뒤 다시 실행하세요.</p>}
     {message && <p role="status">{message}</p>}
     <form noValidate onSubmit={handleSubmit(async ({ passwordConfirm, ...input }) => {
@@ -48,7 +49,7 @@ export default function RegisterPage() {
       {errors.passwordConfirm && <p role="alert">{errors.passwordConfirm.message}</p>}
       <button disabled={!authConfigured || isSubmitting}>{isSubmitting ? '가입 중...' : '회원가입'}</button>
     </form>
-    <p><Link to="/login">로그인 화면으로</Link></p>
+    <p className="muted">이미 계정이 있나요? <Link to="/login">로그인 화면으로</Link></p>
     <SocialLoginButtons />
   </AccountPanel>;
 }

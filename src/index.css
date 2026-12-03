@@ -1,13 +1,59 @@
-body {
+/* 디자인 토큰: 색·모서리·간격은 이 변수만 사용합니다. */
+:root {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f9fb;
+  --color-border: #e7e9ee;
+  --color-border-strong: #d5d9e0;
+  --color-primary: #10192d;
+  --color-primary-hover: #1f2a44;
+  --color-on-primary: #ffffff;
+  --color-text: #10192d;
+  --color-text-muted: #6b7280;
+  --color-text-subtle: #9aa1ad;
+  --color-badge-bg: #f1f3f6;
+  --color-danger: #c0392b;
+  --color-danger-bg: #fdf1f0;
+  --color-success: #1e7a4f;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --sidebar-width: 260px;
+  --shadow-card: 0 1px 2px rgba(16, 25, 45, 0.04);
+  --font-sans: 'Inter', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
 }

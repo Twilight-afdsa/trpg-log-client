@@ -1,39 +1,209 @@
-// API의 식별자는 URL에 담을 수 있는 숫자 또는 문자열입니다.
-export type EntityId = number | string;
-
-export interface Restaurant {
-  id: EntityId;
-  name: string;
-  category: string;
-  location: string;
-  priceRange?: string;
-  rating: number;
-  description?: string;
-  recommendedMenu: string[];
-  likes: number;
-  image?: string;
-}
-
-export type CreateRestaurantInput = Omit<Restaurant, 'id' | 'likes' | 'rating' | 'recommendedMenu'> & {
-  rating?: number;
-  recommendedMenu?: string[];
-};
-export type UpdateRestaurantInput = Partial<CreateRestaurantInput>;
-export type SubmissionStatus = 'pending' | 'approved' | 'rejected';
-
-// 서버 응답의 JSON 본문은 data 안에 실제 결과를 담습니다.
+// 서버(trpg-log/server) 응답 형식과 같은 타입입니다.
+// 성공: { success: true, data }, 실패: { success: false, message, error: { message } }
 export interface ApiResponse<T> {
+  success: true;
   data: T;
 }
+export interface ApiErrorBody {
+  success: false;
+  message: string;
+  error: { message: string };
+}
+export type EntityId = number;
 
-// 메뉴 입력 문자열을 전송 전에 문자열 배열로 변환합니다.
-export interface RestaurantFormValues {
+// ───────── 카테고리 ─────────
+export interface Category {
+  id: EntityId;
   name: string;
-  category: string;
-  location: string;
-  priceRange: string;
-  rating: string | number;
-  description: string;
-  recommendedMenu: string;
-  image: string;
+  color: string;
+  createdAt: string;
+}
+export interface CategoryInput { name: string; color: string }
+
+// ───────── 세션 ─────────
+export type SessionStatus = 'active' | 'ended';
+export interface Session {
+  id: EntityId;
+  title: string;
+  ruleName: string;
+  scenarioTitle: string;
+  categoryId: EntityId | null;
+  status: SessionStatus;
+  endedAt: string | null;
+  shareToken: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface SessionDetail extends Session { events: PlayEvent[] }
+export interface SessionInput {
+  title: string;
+  ruleName?: string;
+  scenarioTitle?: string;
+  categoryId?: EntityId | null;
+}
+export interface SessionQuery { status?: SessionStatus; q?: string }
+
+// ───────── 일정(회차) ─────────
+// DOM의 Event 타입과 겹치지 않게 PlayEvent라고 부릅니다.
+export type EventStatus = 'planned' | 'in_progress' | 'done';
+export type EventScope = 'one' | 'following' | 'all';
+export interface PlayEvent {
+  id: EntityId;
+  title: string;
+  eventDate: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  endTime: string | null;
+  status: EventStatus;
+  sessionId: EntityId | null;
+  categoryId: EntityId | null;
+  pollId: EntityId | null;
+  seriesId: string | null;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface EventInput {
+  title: string;
+  eventDate: string;
+  startTime: string;
+  endTime?: string | null;
+  sessionId?: EntityId | null;
+  categoryId?: EntityId | null;
+  status?: EventStatus;
+  isPublic?: boolean;
+}
+export interface EventItemInput { eventDate: string; startTime: string; endTime?: string | null }
+export interface BulkEventInput {
+  title: string;
+  items: EventItemInput[];
+  sessionId?: EntityId | null;
+  categoryId?: EntityId | null;
+}
+export interface RecurringEventInput {
+  title: string;
+  startDate: string;
+  startTime: string;
+  endTime?: string | null;
+  intervalWeeks: 1 | 2;
+  count: number;
+  sessionId?: EntityId | null;
+  categoryId?: EntityId | null;
+}
+export interface EventQuery {
+  from: string;
+  to: string;
+  status?: EventStatus;
+  category?: EntityId;
+  session?: EntityId;
+  q?: string;
+}
+// 공개 일정: 제목·날짜·시각·상태·카테고리 이름·색만 옵니다.
+export interface PublicEvent {
+  id: EntityId;
+  title: string;
+  eventDate: string;
+  startTime: string;
+  endTime: string | null;
+  status: EventStatus;
+  category: { name: string; color: string } | null;
+}
+export interface PublicEventQuery { owner: string; from: string; to: string }
+
+// ───────── 일정 조율 ─────────
+export type PollStatus = 'open' | 'confirmed' | 'closed';
+export type PollAnswerValue = 'yes' | 'no' | 'maybe';
+export interface Poll {
+  id: EntityId;
+  title: string;
+  sessionId: EntityId | null;
+  status: PollStatus;
+  shareToken: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface PollDateSummary {
+  id: EntityId;
+  date: string;
+  yes: number;
+  maybe: number;
+  no: number;
+  noAnswer: number;
+  allYes: boolean;
+}
+export interface PollMember { id: EntityId; name: string; claimed: boolean }
+export interface PollAnswer { memberId: EntityId; pollDateId: EntityId; answer: PollAnswerValue }
+export interface PollParts {
+  dates: PollDateSummary[];
+  members: PollMember[];
+  responses: PollAnswer[];
+}
+export type PollDetail = Poll & PollParts;
+export interface PollInput {
+  title: string;
+  sessionId?: EntityId | null;
+  dates: string[];
+  members: string[];
+}
+export interface PollUpdateInput { title?: string; status?: 'closed' }
+export interface ConfirmPollInput {
+  items: { pollDateId: EntityId; startTime: string; endTime?: string | null }[];
+}
+// 공유 링크로 연 조율: 주최자·내부 ID 없이 제목·상태·현황만 옵니다.
+export interface SharedPoll extends PollParts {
+  title: string;
+  status: PollStatus;
+  allYesDates: string[];
+}
+export interface SharedPollAnswerInput {
+  memberId: EntityId;
+  answers: { pollDateId: EntityId; answer: PollAnswerValue }[];
+}
+export interface SharedPollAnswerResult {
+  memberId: EntityId;
+  answers: { pollDateId: EntityId; answer: PollAnswerValue }[];
+}
+
+// ───────── 플레이 기록 ─────────
+// TypeScript의 Record 유틸리티 타입과 겹치지 않게 PlayRecord라고 부릅니다.
+export type RecordVisibility = 'public' | 'protected' | 'private';
+export interface PlayRecord {
+  id: EntityId;
+  sessionId: EntityId | null;
+  eventId: EntityId | null;
+  body: string;
+  visibility: RecordVisibility;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface RecordInput {
+  body: string;
+  sessionId?: EntityId | null;
+  eventId?: EntityId | null;
+  visibility?: RecordVisibility;
+  password?: string; // visibility가 protected일 때만
+}
+export interface RecordQuery { session?: EntityId; event?: EntityId; q?: string }
+interface PublicRecordBase {
+  id: EntityId;
+  sessionId: EntityId | null;
+  eventId: EntityId | null;
+  visibility: 'public' | 'protected';
+  createdAt: string;
+  updatedAt: string;
+}
+// 보호글은 잠금 해제 전에는 본문 없이 locked: true만 옵니다.
+export type PublicRecord =
+  | (PublicRecordBase & { locked: true })
+  | (PublicRecordBase & { locked: false; body: string });
+
+// ───────── 공개 프로필 ─────────
+export type PlayRole = 'gm' | 'pl' | 'both';
+export interface PublicProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  mainRule: string;
+  playRole: PlayRole;
+  platforms: string[];
+  bio: string;
 }

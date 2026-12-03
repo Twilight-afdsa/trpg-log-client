@@ -20,6 +20,7 @@ export default function LoginPage() {
   if (isAuthenticated && !callbackError) return <Navigate to="/dashboard" replace />;
   return <AccountPanel>
     <h2>로그인</h2>
+    <p className="muted">세션 일정과 플레이 기록을 이어서 관리하세요.</p>
     {!authConfigured && <p role="alert">Supabase 환경변수를 설정한 뒤 다시 실행하세요.</p>}
     {(message || callbackError || authError) && <p role="alert">{message || callbackError || authError}</p>}
     <form noValidate onSubmit={handleSubmit(async (input) => {
@@ -40,7 +41,7 @@ export default function LoginPage() {
       {errors.password && <p role="alert">{errors.password.message}</p>}
       <button disabled={!authConfigured || isSubmitting}>{isSubmitting ? '확인 중...' : '로그인'}</button>
     </form>
-    <p><Link to="/register">이메일로 회원가입</Link></p>
+    <p className="muted">계정이 없나요? <Link to="/signup">이메일로 회원가입</Link></p>
     <SocialLoginButtons />
   </AccountPanel>;
 }

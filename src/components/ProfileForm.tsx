@@ -28,7 +28,7 @@ export default function ProfileForm() {
     })}>
       <label>이름<input required maxLength={80} {...profile.register('name')} /></label>
       <label>프로필 이미지 URL<input type="url" placeholder="https://... (선택)" {...profile.register('avatar')} /></label>
-      <button disabled={busy}>프로필 저장</button>
+      <button className="btn-primary" disabled={busy}>프로필 저장</button>
     </form>
     {(user?.provider === 'email' || user?.provider === 'local') && <>
       <h3>이메일 계정 비밀번호 변경</h3>
@@ -43,12 +43,12 @@ export default function ProfileForm() {
         <label>현재 비밀번호<input type="password" required autoComplete="current-password" {...password.register('currentPassword')} /></label>
         <label>새 비밀번호<input type="password" required minLength={8} autoComplete="new-password" {...password.register('password')} /></label>
         <label>새 비밀번호 확인<input type="password" required minLength={8} autoComplete="new-password" {...password.register('confirmation')} /></label>
-        <button disabled={busy}>비밀번호 변경</button>
+        <button className="btn-primary" disabled={busy}>비밀번호 변경</button>
       </form>
     </>}
     <h3>계정 비활성화</h3>
-    <p>서비스 접근이 차단됩니다. Supabase Auth 계정 자체를 삭제하는 작업과 구분합니다.</p>
-    <button disabled={busy} onClick={() => {
+    <p className="muted">서비스 접근이 차단됩니다. 세션·일정·기록은 남지만 다시 로그인할 수 없습니다. Supabase Auth 계정 자체를 삭제하는 작업과 구분합니다.</p>
+    <button className="btn" disabled={busy} onClick={() => {
       if (!window.confirm('이 서비스의 계정을 비활성화할까요? 이후 보호 API를 사용할 수 없습니다.')) return;
       setDeactivating(true);
       void (async () => {

@@ -8,6 +8,12 @@ export interface AppUser {
   provider: string;
   userType: UserType;
   isActive: boolean;
+  // 프로필 확장(F20)
+  mainRule: string;
+  playRole: 'gm' | 'pl' | 'both';
+  platforms: string[];
+  bio: string;
+  isPublic: boolean;
   createdAt: string;
   updatedAt: string;
 }

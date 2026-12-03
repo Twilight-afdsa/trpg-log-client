@@ -1,73 +1,37 @@
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import styled from '@emotion/styled';
-import { FaHome, FaList, FaFire, FaPlus } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import BrandMark from './BrandMark';
 
-const HeaderContainer = styled.header`
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 1rem;
-`;
-
-const Nav = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  gap: 0.5rem;
-  max-width: 1100px;
-  margin: 0 auto;
-`;
-
-const NavLink = styled(Link)`
+// 비로그인 화면(소개·로그인·가입·공유 링크·공개 프로필)의 간단한 상단바입니다.
+const Bar = styled.header`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  transition: background 0.3s;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.2);
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  nav {
+    display: flex;
+    gap: var(--space-2);
   }
-
-  &.active {
-    background: rgba(255, 255, 255, 0.3);
+  @media (max-width: 700px) {
+    padding: var(--space-3) var(--space-4);
   }
 `;
 
-function Header() {
-  const location = useLocation();
-  const { isAuthenticated, isAdmin } = useAuth();
-
-  const isActive = (path: string) => {
-    return location.pathname === path ? 'active' : '';
-  };
-
-  return (
-    <HeaderContainer>
-      <h1 style={{ textAlign: 'center', marginBottom: '1rem' }}>
-        Ajou Campus Foodmap
-      </h1>
-      <Nav>
-        <NavLink to="/" className={isActive('/')}>
-          <FaHome /> Home
-        </NavLink>
-        <NavLink to="/list" className={isActive('/list')}>
-          <FaList /> List
-        </NavLink>
-        <NavLink to="/popular" className={isActive('/popular')}>
-          <FaFire /> Popular
-        </NavLink>
-        <NavLink to="/submit" className={isActive('/submit')}>
-          <FaPlus /> Submit New restaurant
-        </NavLink>
-        {isAuthenticated ? <NavLink to="/dashboard">내 정보</NavLink> : <>
-          <NavLink to="/login">로그인</NavLink><NavLink to="/register">회원가입</NavLink>
+export default function Header() {
+  const { isAuthenticated } = useAuth();
+  return <Bar>
+    <BrandMark />
+    <nav aria-label="계정">
+      {isAuthenticated
+        ? <Link className="btn-primary" to="/dashboard">대시보드</Link>
+        : <>
+          <Link className="btn" to="/login">로그인</Link>
+          <Link className="btn-primary" to="/signup">회원가입</Link>
         </>}
-        {isAdmin() && <><NavLink to="/admin">관리자</NavLink><NavLink to="/submissions">제보 관리</NavLink></>}
-      </Nav>
-    </HeaderContainer>
-  );
+    </nav>
+  </Bar>;
 }
-
-export default Header;

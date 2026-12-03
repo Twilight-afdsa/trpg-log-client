@@ -1,49 +1,13 @@
 import { Link } from 'react-router-dom';
-import styled from '@emotion/styled';
-import { FaExclamationTriangle } from 'react-icons/fa';
-
-const Container = styled.div`
-  text-align: center;
-  padding: 4rem 1rem;
-`;
-
-const Icon = styled(FaExclamationTriangle)`
-  font-size: 4rem;
-  color: #ff6b6b;
-  margin-bottom: 1rem;
-`;
-
-const Title = styled.h1`
-  font-size: 2rem;
-  margin-bottom: 1rem;
-`;
-
-const Message = styled.p`
-  color: #666;
-  margin-bottom: 2rem;
-`;
-
-const HomeLink = styled(Link)`
-  display: inline-block;
-  padding: 0.75rem 2rem;
-  background: #667eea;
-  color: white;
-  border-radius: 8px;
-  transition: background 0.3s;
-
-  &:hover {
-    background: #5a67d8;
-  }
-`;
 
 function NotFound() {
   return (
-    <Container>
-      <Icon />
-      <Title>404 - 페이지를 찾을 수 없습니다</Title>
-      <Message>요청하신 페이지가 존재하지 않습니다.</Message>
-      <HomeLink to="/">홈으로 돌아가기</HomeLink>
-    </Container>
+    <section className="card notice" style={{ maxWidth: 480, margin: 'var(--space-7) auto', display: 'grid', gap: 'var(--space-3)' }}>
+      <span className="badge" style={{ justifySelf: 'center' }}>404</span>
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p>주소가 바뀌었거나 없는 페이지입니다.</p>
+      <p><Link className="btn-primary" to="/">처음 화면으로</Link></p>
+    </section>
   );
 }
 
