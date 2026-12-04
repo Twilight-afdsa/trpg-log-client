@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { AppUser, AuthResult, Credentials, SignUpInput } from '../types/auth';
 import { messageOf } from '../utils/errorMessage';
+import { shouldClearQueryCache } from '../utils/queryCache';
 
 interface AuthContextValue {
   user: AppUser | null;
@@ -59,8 +60,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // 나중에 시작한 요청이 있으면 먼저 시작한 느린 응답은 화면에 반영하지 않습니다.
       const ticket = ++generation;
       if (session?.user.id !== previousUserId) {
-        // A에서 B로 계정이 바뀔 때 A의 조회 결과가 B의 화면에 남지 않게 합니다.
-        queryClient.clear();
+        // A에서 B로 계정이 바뀌거나 로그아웃할 때 A의 조회 결과가 다음 화면에 남지 않게 합니다.
+        // 첫 세션 복원(undefined → id)은 제외해 진행 중인 조회를 지우지 않습니다.
+        if (shouldClearQueryCache(previousUserId, session?.user.id)) queryClient.clear();
         previousUserId = session?.user.id;
       }
       if (!session) {

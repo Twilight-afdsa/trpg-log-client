@@ -24,6 +24,8 @@ import RecordsPage from './pages/RecordsPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import PublicProfilePage from './pages/PublicProfilePage';
+import EventNewPage from './pages/EventNewPage';
+import EventDetailPage from './pages/EventDetailPage';
 import NotFound from './components/NotFound';
 
 // Styles
@@ -61,6 +63,9 @@ function App() {
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
+            {/* /events/new를 /events/:id보다 먼저 적어도 React Router는 고정 경로를 우선합니다. */}
+            <Route path="/events/new" element={<ProtectedRoute><EventNewPage /></ProtectedRoute>} />
+            <Route path="/events/:id" element={<ProtectedRoute><EventDetailPage /></ProtectedRoute>} />
             <Route path="/polls" element={<ProtectedRoute><PollsPage /></ProtectedRoute>} />
             <Route path="/records" element={<ProtectedRoute><RecordsPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
