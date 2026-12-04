@@ -17,6 +17,16 @@ export interface AppUser {
   createdAt: string;
   updatedAt: string;
 }
+// PUT /api/users/profile 본문. 모든 필드는 선택이며 보낸 것만 저장됩니다.
+export interface ProfileUpdateInput {
+  name?: string;
+  avatar?: string;
+  mainRule?: string;
+  playRole?: AppUser['playRole'];
+  platforms?: string[];
+  bio?: string;
+  isPublic?: boolean;
+}
 export interface Credentials { email: string; password: string }
 export interface SignUpInput extends Credentials { name: string }
 export interface AuthResult {

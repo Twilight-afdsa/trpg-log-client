@@ -1,7 +1,7 @@
 import { authApi, publicApi } from './http';
 import { requireSupabase } from '../config/supabase';
 import type { ApiResponse } from '../types';
-import type { AppUser, Credentials, ProviderState, SignUpInput, SocialProvider, UserType } from '../types/auth';
+import type { AppUser, Credentials, ProfileUpdateInput, ProviderState, SignUpInput, SocialProvider, UserType } from '../types/auth';
 
 export const authAPIService = {
   register: async ({ email, password, name }: SignUpInput) => {
@@ -30,8 +30,12 @@ export const authAPIService = {
   getAllUsers: async () => (await authApi.get<ApiResponse<{ users: AppUser[] }>>('/api/users/all')).data,
   changeUserType: async (id: string, userType: UserType) =>
     (await authApi.put<ApiResponse<{ user: AppUser }>>(`/api/users/${id}/type`, { userType })).data,
-  updateProfile: async (payload: { name: string; avatar?: string }) =>
+  // 보낸 필드만 바뀝니다. 역할·활성 여부는 서버가 본문에서 읽지 않습니다.
+  updateProfile: async (payload: ProfileUpdateInput) =>
     (await authApi.put<ApiResponse<{ user: AppUser }>>('/api/users/profile', payload)).data,
+  // 관리자 전용: 계정 활성·비활성. 마지막 활성 관리자를 비활성화하면 409입니다.
+  setUserActive: async (id: string, isActive: boolean) =>
+    (await authApi.put<ApiResponse<{ user: AppUser }>>(`/api/users/${id}/active`, { isActive })).data,
   deactivateAccount: async () => (await authApi.delete('/api/users/account')).data as unknown,
   changePassword: async (currentPassword: string, password: string) => {
     const { error } = await requireSupabase().auth.updateUser({ current_password: currentPassword, password });

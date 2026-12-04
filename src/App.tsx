@@ -23,6 +23,7 @@ import PollsPage from './pages/PollsPage';
 import RecordsPage from './pages/RecordsPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminUsersPage from './pages/AdminUsersPage';
+import PublicProfilePage from './pages/PublicProfilePage';
 import NotFound from './components/NotFound';
 
 // Styles
@@ -48,11 +49,12 @@ function App() {
       <HashRouter>
         <GlobalStyles />
         <Routes>
-          {/* 비로그인 화면: 사이드바 없는 상단바 레이아웃 (/p/:token, /u/:id도 이후 여기에 추가) */}
+          {/* 비로그인 화면: 사이드바 없는 상단바 레이아웃 (/p/:token도 이후 여기에 추가) */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<RegisterPage />} />
+            <Route path="/u/:id" element={<PublicProfilePage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           {/* 로그인 후 화면: 왼쪽 사이드바 레이아웃 */}
