@@ -207,6 +207,16 @@ export default function EventDetailPage() {
       </StatusBar>
       {deleteError && <p role="alert" style={{ marginTop: 'var(--space-3)' }}>{deleteError}</p>}
     </section>
+    {/* 기록 쓰기: 이 일정을 미리 고른 작성 폼으로 이동. 완료된 일정에서는 눈에 띄게 보여 줍니다. */}
+    {data.status === 'done'
+      ? <section className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', borderColor: 'var(--color-primary)' }}>
+        <div>
+          <strong>플레이를 마쳤나요?</strong>
+          <p className="subtle">완료된 일정입니다. 기억이 생생할 때 기록을 남겨 보세요.</p>
+        </div>
+        <Link className="btn-primary" to={`/records?new=1&event=${data.id}`}>이 일정의 기록 쓰기</Link>
+      </section>
+      : <p><Link className="btn" to={`/records?new=1&event=${data.id}`}>이 일정의 기록 쓰기</Link></p>}
     {/* 저장 후 서버 값으로 폼을 다시 채우도록 updatedAt을 key로 씁니다. */}
     <EditForm key={data.updatedAt} event={data} />
   </Page>;

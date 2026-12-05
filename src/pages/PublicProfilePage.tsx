@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import axios from 'axios';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
+import PublicRecordList from '../components/PublicRecordList';
 import { eventAPI, profileAPI } from '../services/api';
 import { messageOf } from '../utils/errorMessage';
 import { addMonths, groupByDate, monthRange, yearMonthOf } from '../utils/month';
@@ -188,6 +189,13 @@ export default function PublicProfilePage() {
             <span className="badge">{statusLabel[event.status] ?? event.status}</span>
           </li>)}</ul>
         </DayGroup>))}
+    </section>
+
+    <section className="card">
+      <h2 style={{ fontSize: '1.1rem', marginBottom: 'var(--space-4)' }}>{month.year}년 {month.month}월 공개 기록</h2>
+      {events.isSuccess && <PublicRecordList events={events.data.data} />}
+      {events.isPending && <p className="notice" role="status">기록을 불러오는 중...</p>}
+      {events.isError && <p className="notice">일정을 불러오지 못해 기록도 볼 수 없습니다.</p>}
     </section>
   </Wrap>;
 }
