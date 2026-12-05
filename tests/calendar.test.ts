@@ -81,3 +81,44 @@ test("선택 상자 값을 서버 ID로 바꾼다", () => {
   assert.equal(idOrNull(""), null);
   assert.equal(idOrNull("12"), 12);
 });
+
+import { recurringDates, sortUniqueDates } from "../src/utils/calendar.ts";
+
+test("날짜 토글은 달이 달라도 전체를 날짜순으로 유지한다", () => {
+  let selected: string[] = [];
+  for (const date of ["2027-01-05", "2026-12-30", "2026-12-02", "2027-01-05"]) {
+    selected = toggleDate(selected, date);
+  }
+  // 2027-01-05는 두 번 눌러 해제됨
+  assert.deepEqual(selected, ["2026-12-02", "2026-12-30"]);
+  assert.deepEqual(toggleDate(selected, "2027-01-01"), ["2026-12-02", "2026-12-30", "2027-01-01"]);
+});
+
+test("날짜 정렬은 중복을 없애고 해를 넘어도 순서가 맞다", () => {
+  assert.deepEqual(sortUniqueDates(["2027-01-01", "2026-12-31", "2027-01-01", "2026-02-10"]), [
+    "2026-02-10",
+    "2026-12-31",
+    "2027-01-01",
+  ]);
+  assert.deepEqual(sortUniqueDates([]), []);
+});
+
+test("반복 미리보기 날짜는 서버 규칙(매주·격주, 1~52회)과 같다", () => {
+  assert.deepEqual(recurringDates("2026-12-24", 1, 3), ["2026-12-24", "2026-12-31", "2027-01-07"]);
+  assert.deepEqual(recurringDates("2026-12-01", 2, 2), ["2026-12-01", "2026-12-15"]);
+  assert.equal(recurringDates("2026-12-01", 1, 52).length, 52);
+  assert.deepEqual(recurringDates("2026-12-01", 3, 2), []);
+  assert.deepEqual(recurringDates("2026-12-01", 1, 0), []);
+  assert.deepEqual(recurringDates("2026-12-01", 1, 53), []);
+  assert.deepEqual(recurringDates("", 1, 2), []);
+});
+
+import { createKind } from "../src/utils/calendar.ts";
+
+test("선택 날짜 수와 반복 여부로 등록 방식을 정한다", () => {
+  assert.equal(createKind(1, false), "single");
+  assert.equal(createKind(2, false), "bulk");
+  assert.equal(createKind(5, false), "bulk");
+  assert.equal(createKind(1, true), "recurring");
+  assert.equal(createKind(3, true), "recurring");
+});

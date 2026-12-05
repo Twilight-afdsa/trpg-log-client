@@ -54,6 +54,7 @@ const valuesOf = (event: PlayEvent): EventFormValues => ({
   categoryId: event.categoryId === null ? '' : String(event.categoryId),
   sessionId: event.sessionId === null ? '' : String(event.sessionId),
   isPublic: event.isPublic,
+  repeat: false,
   intervalWeeks: '1',
   count: 1,
 });

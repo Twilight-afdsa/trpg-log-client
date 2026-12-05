@@ -4,7 +4,7 @@ import { categoryAPI, sessionAPI } from '../services/api';
 import { validateEndTime } from '../utils/calendar';
 import { messageOf } from '../utils/errorMessage';
 
-// 일정 등록(/events/new)과 수정(/events/:id)이 함께 쓰는 입력값입니다.
+// 일정 등록(내 달력의 등록 패널)과 수정(/events/:id)이 함께 쓰는 입력값입니다.
 // select 값은 글자라서 categoryId·sessionId는 ''(없음) 또는 숫자 글자로 두고 보낼 때 바꿉니다.
 export interface EventFormValues {
   title: string;
@@ -14,6 +14,7 @@ export interface EventFormValues {
   categoryId: string;
   sessionId: string;
   isPublic: boolean;
+  repeat: boolean; // 반복 등록 사용 여부(등록 패널만)
   intervalWeeks: '1' | '2'; // 반복 등록만
   count: number; // 반복 등록만
 }

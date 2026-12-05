@@ -52,6 +52,20 @@ export function toggleDate(selected: readonly string[], date: string): string[] 
     : [...selected, date].sort();
 }
 
+// 날짜 목록을 중복 없이 날짜순으로 정리합니다(문자열 정렬 = 날짜순).
+export function sortUniqueDates(dates: readonly string[]): string[] {
+  return [...new Set(dates)].sort();
+}
+
+// 반복 등록 미리보기: 서버 create_recurring_events와 같은 규칙(시작일 + i × 7 × 간격, i = 0..count-1).
+// 규칙이 서버 한도(간격 1·2주, 1~52회)를 벗어나면 빈 배열을 돌려 미리보기를 그리지 않습니다.
+export function recurringDates(startDate: string, intervalWeeks: number, count: number): string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return [];
+  if (intervalWeeks !== 1 && intervalWeeks !== 2) return [];
+  if (!Number.isInteger(count) || count < 1 || count > 52) return [];
+  return Array.from({ length: count }, (_, index) => addDays(startDate, index * 7 * intervalWeeks));
+}
+
 // 'YYYY-MM' ↔ 연월. 주소(?month=2026-12)에 달력 위치를 남길 때 씁니다. 잘못된 값이면 null.
 export function parseYearMonth(text: string | null): YearMonth | null {
   const match = text ? /^(\d{4})-(\d{2})$/.exec(text) : null;
@@ -71,7 +85,7 @@ export function parseDateList(text: string | null): string[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(item)) return false;
     return addDays(item, 0) === item; // 2026-02-30처럼 없는 날짜는 다른 날로 바뀌므로 제외
   });
-  return [...new Set(valid)].sort();
+  return sortUniqueDates(valid);
 }
 
 // 일정 상태를 화면 글자로 바꿉니다. 서버 값 in_progress는 이 화면에서 바꾸지 않지만 표시는 합니다.
@@ -88,4 +102,12 @@ export function validateEndTime(startTime: string, endTime: string): true | stri
 // select 값('' 또는 숫자 글자) → 서버로 보낼 ID(null 또는 숫자)
 export function idOrNull(value: string): number | null {
   return value ? Number(value) : null;
+}
+
+// 등록 방식 자동 판단: 반복 사용 → recurring, 날짜 1개 → single, 2개 이상 → bulk
+export const MAX_BULK = 60; // 서버 bulkCreateEvents의 items 한도
+export type CreateKind = 'single' | 'bulk' | 'recurring';
+export function createKind(dateCount: number, repeat: boolean): CreateKind {
+  if (repeat) return 'recurring';
+  return dateCount <= 1 ? 'single' : 'bulk';
 }
