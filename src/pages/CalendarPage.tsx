@@ -83,7 +83,7 @@ export default function CalendarPage() {
     title="내 달력"
     subtitle="세션 일정을 월 단위로 보고, 달력에서 날짜를 눌러 바로 등록하세요."
     actions={<>
-      <Link className="btn" to="/polls">새 조율</Link>
+      <Link className="btn" to="/polls/new">새 조율</Link>
       <button type="button" className="btn-primary" onClick={openCreate} disabled={creating}>+ 일정 등록</button>
     </>}
   >

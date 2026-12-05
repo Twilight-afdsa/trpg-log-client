@@ -25,6 +25,9 @@ import ProfilePage from './pages/ProfilePage';
 import AdminUsersPage from './pages/AdminUsersPage';
 import PublicProfilePage from './pages/PublicProfilePage';
 import EventDetailPage from './pages/EventDetailPage';
+import PollNewPage from './pages/PollNewPage';
+import PollDetailPage from './pages/PollDetailPage';
+import SharedPollPage from './pages/SharedPollPage';
 import NotFound from './components/NotFound';
 
 // Styles
@@ -50,12 +53,13 @@ function App() {
       <HashRouter>
         <GlobalStyles />
         <Routes>
-          {/* 비로그인 화면: 사이드바 없는 상단바 레이아웃 (/p/:token도 이후 여기에 추가) */}
+          {/* 비로그인 화면: 사이드바 없는 상단바 레이아웃 (공유 조율 /p/:token, 공개 프로필 /u/:id 포함) */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<RegisterPage />} />
             <Route path="/u/:id" element={<PublicProfilePage />} />
+            <Route path="/p/:token" element={<SharedPollPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           {/* 로그인 후 화면: 왼쪽 사이드바 레이아웃 */}
@@ -66,6 +70,8 @@ function App() {
             <Route path="/events/new" element={<Navigate to="/calendar?panel=create" replace />} />
             <Route path="/events/:id" element={<ProtectedRoute><EventDetailPage /></ProtectedRoute>} />
             <Route path="/polls" element={<ProtectedRoute><PollsPage /></ProtectedRoute>} />
+            <Route path="/polls/new" element={<ProtectedRoute><PollNewPage /></ProtectedRoute>} />
+            <Route path="/polls/:id" element={<ProtectedRoute><PollDetailPage /></ProtectedRoute>} />
             <Route path="/records" element={<ProtectedRoute><RecordsPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
             <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />

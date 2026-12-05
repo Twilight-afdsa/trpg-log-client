@@ -10,7 +10,7 @@ export default function DashboardPage() {
     title="대시보드"
     subtitle="예정된 플레이와 조율 중인 일정을 한눈에 확인하세요."
     actions={<>
-      <Link className="btn" to="/polls">새 조율</Link>
+      <Link className="btn" to="/polls/new">새 조율</Link>
       <Link className="btn-primary" to="/calendar?panel=create">+ 일정 등록</Link>
     </>}
   >

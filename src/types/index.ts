@@ -130,7 +130,8 @@ export interface PollDateSummary {
   noAnswer: number;
   allYes: boolean;
 }
-export interface PollMember { id: EntityId; name: string; claimed: boolean }
+// memo: 참여자가 응답과 함께 남긴 메모(없으면 null). 메모 열이 없던 서버 응답도 받도록 선택 항목으로 둡니다.
+export interface PollMember { id: EntityId; name: string; claimed: boolean; memo?: string | null }
 export interface PollAnswer { memberId: EntityId; pollDateId: EntityId; answer: PollAnswerValue }
 export interface PollParts {
   dates: PollDateSummary[];
@@ -157,9 +158,11 @@ export interface SharedPoll extends PollParts {
 export interface SharedPollAnswerInput {
   memberId: EntityId;
   answers: { pollDateId: EntityId; answer: PollAnswerValue }[];
+  memo?: string; // 보내면 저장(빈 문자열이면 비움), 안 보내면 서버가 기존 메모를 유지
 }
 export interface SharedPollAnswerResult {
   memberId: EntityId;
+  memo?: string | null;
   answers: { pollDateId: EntityId; answer: PollAnswerValue }[];
 }
 

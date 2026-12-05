@@ -155,8 +155,9 @@ const ChipBox = styled.span`
 
 export interface CalendarPreview {
   dates: readonly string[];
-  time: string; // 미리보기 칩에 적을 시작 시간
+  time: string; // 미리보기 칩에 적을 시작 시간(빈 값이면 표시하지 않음)
   title: string;
+  label?: string; // 칩 윗줄 글자(기본 "등록 예정", 조율은 "후보")
 }
 
 interface MonthCalendarProps {
@@ -254,8 +255,8 @@ export default function MonthCalendar({
           } : undefined}
         >
           <span className={cell.date === today ? 'day today' : 'day'}>{cell.day}</span>
-          {showPreview && <ChipBox className="preview" title={`등록 예정: ${preview.time} ${preview.title}`}>
-            <span className="time">{preview.time || '--:--'} · 등록 예정</span>
+          {showPreview && <ChipBox className="preview" title={`${preview.label ?? '등록 예정'}: ${preview.time} ${preview.title}`}>
+            <span className="time">{preview.time ? `${preview.time} · ` : ''}{preview.label ?? '등록 예정'}</span>
             <span className="title">{preview.title || '(제목 없음)'}</span>
           </ChipBox>}
           {list.slice(0, limit).map((event) => {
