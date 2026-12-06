@@ -199,3 +199,28 @@ test("확정된 날짜: 형식이 틀린 항목은 건너뛴다", () => {
   const rows = confirmedDateRows([{ date: "2027-01-02", startTime: "20:00", endTime: "23:00" }, { date: "bad", startTime: "20:00" }, null, {}]);
   assert.equal(rows.length, 1);
 });
+
+import { pollConfirmedDates, pollEventRanges } from "../src/utils/polls.ts";
+
+test("조율 상세 확정 날짜 조회 범위: 조율 기간을 덮고 서버 한도(92일 차이)를 넘지 않게 나눈다", () => {
+  assert.deepEqual(pollEventRanges([]), []);
+  assert.deepEqual(pollEventRanges([{ date: "2027-01-09" }, { date: "2027-01-02" }]), [{ from: "2027-01-02", to: "2027-01-09" }]);
+  // 최대 조율 기간 93일(차이 92일)은 한 번에 조회
+  assert.deepEqual(pollEventRanges([{ date: "2027-01-01" }, { date: "2027-04-03" }]), [{ from: "2027-01-01", to: "2027-04-03" }]);
+  // 그보다 길면 겹치지 않게 나눔
+  assert.deepEqual(pollEventRanges([{ date: "2027-01-01" }, { date: "2027-01-10" }], 4), [
+    { from: "2027-01-01", to: "2027-01-05" },
+    { from: "2027-01-06", to: "2027-01-10" },
+  ]);
+});
+
+test("조율 상세 확정 날짜: 이 조율(pollId)의 일정만, 중복 없이 날짜·시각만 뽑는다", () => {
+  const ev = (id: number, pollId: number | null, eventDate: string, endTime: string | null = null) =>
+    ({ id, pollId, eventDate, startTime: "20:00", endTime, title: "비밀 제목", categoryId: 1 } as unknown as PlayEvent);
+  const events = [ev(1, 7, "2027-01-02", "23:00"), ev(2, 8, "2027-01-03"), ev(3, null, "2027-01-04"), ev(4, 7, "2027-01-09"), ev(1, 7, "2027-01-02", "23:00")];
+  assert.deepEqual(pollConfirmedDates(events, 7), [
+    { date: "2027-01-02", startTime: "20:00", endTime: "23:00" },
+    { date: "2027-01-09", startTime: "20:00", endTime: null },
+  ]);
+  assert.deepEqual(pollConfirmedDates(events, 99), []);
+});

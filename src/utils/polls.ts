@@ -206,3 +206,29 @@ export function confirmedDateRows(value: unknown): { key: string; date: string; 
       };
     });
 }
+
+// ───────── 조율 상세의 확정된 날짜(내 일정에서 찾기) ─────────
+/** 서버 일정 목록 조회 한도: to - from이 92일 이하(양 끝 포함 93일) */
+export const EVENT_LIST_MAX_SPAN = 92;
+
+/** 조율 기간(첫 후보일~마지막 후보일)을 일정 목록 조회 한도에 맞게 나눈 범위들. 후보일이 없으면 [] */
+export function pollEventRanges(dates: readonly { date: string }[], maxSpan = EVENT_LIST_MAX_SPAN): { from: string; to: string }[] {
+  if (!dates.length) return [];
+  const sorted = dates.map((d) => d.date).sort();
+  const first = sorted[0]!;
+  const last = sorted[sorted.length - 1]!;
+  const ranges: { from: string; to: string }[] = [];
+  for (let from = first; from <= last; from = addDays(from, maxSpan + 1)) {
+    const end = addDays(from, maxSpan);
+    ranges.push({ from, to: end < last ? end : last });
+  }
+  return ranges;
+}
+
+/** 내 일정 중 이 조율(pollId)로 확정된 일정의 날짜·시각만 뽑습니다(같은 일정이 여러 범위에 겹쳐 와도 한 번만). */
+export function pollConfirmedDates(events: readonly PlayEvent[], pollId: number): ConfirmedDate[] {
+  const seen = new Set<number>();
+  return events
+    .filter((event) => event.pollId === pollId && !seen.has(event.id) && (seen.add(event.id), true))
+    .map((event) => ({ date: event.eventDate, startTime: event.startTime, endTime: event.endTime }));
+}

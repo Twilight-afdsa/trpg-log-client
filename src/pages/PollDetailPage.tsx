@@ -2,7 +2,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import styled from '@emotion/styled';
 import { useForm } from 'react-hook-form';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Page from '../components/Page';
@@ -10,7 +10,9 @@ import PollSummary from '../components/PollSummary';
 import { categoryAPI, eventAPI, pollAPI, sessionAPI } from '../services/api';
 import { messageOf } from '../utils/errorMessage';
 import { validateEndTime } from '../utils/calendar';
-import { POLL_STATUS_LABEL, commonDays, confirmExtras, mergeApplied } from '../utils/polls';
+import {
+  POLL_STATUS_LABEL, commonDays, confirmExtras, confirmedDateRows, mergeApplied, pollConfirmedDates, pollEventRanges,
+} from '../utils/polls';
 import type { PlayEvent, PollDetail } from '../types';
 
 // 조율 상세(/polls/:id, 주최자 본인만): 공유 링크 복사, 공통 가능일 달력·참여자 현황, 확정(고른 날짜마다 일정 생성).
@@ -23,6 +25,29 @@ const Share = styled.div`
   margin-top: var(--space-3);
   input {
     flex: 1;
+  }
+`;
+// 확정된 날짜 목록(공유 링크 페이지와 같은 모양): 날짜(굵게) + 시간, 왼쪽 2px 금색 선(장식)
+const Confirmed = styled.section`
+  .confirmed {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    list-style: none;
+  }
+  .confirmed li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-left: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-muted);
+  }
+  .confirmed span {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 `;
 const ConfirmBox = styled.section`
@@ -153,6 +178,18 @@ export default function PollDetailPage() {
     retry: (count, error) => !isStatus(error, 404) && count < 1,
   });
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => sessionAPI.list() });
+  // 확정된 조율이면 내 일정 목록(기존 GET /api/events, 달력과 같은 ['events', from, to] 키)을 조율 기간만큼 읽어
+  // pollId가 이 조율인 일정의 날짜·시각을 "확정된 날짜"로 보여 줍니다. 확정 전에는 조회하지 않습니다.
+  const confirmedRanges = poll.data?.data.status === 'confirmed' ? pollEventRanges(poll.data.data.dates) : [];
+  const rangeEvents = useQueries({
+    queries: confirmedRanges.map((range) => ({
+      queryKey: ['events', range.from, range.to],
+      queryFn: () => eventAPI.list(range),
+    })),
+  });
+  const confirmedRows = confirmedDateRows(
+    pollConfirmedDates(rangeEvents.flatMap((result) => result.data?.data ?? []), pollId),
+  );
 
   const back = <Link className="btn" to="/polls">목록으로</Link>;
   if (!validId || (poll.isError && isStatus(poll.error, 404))) {
@@ -186,6 +223,13 @@ export default function PollDetailPage() {
     subtitle={`${POLL_STATUS_LABEL[data.status]} · 기간 ${data.dates[0]?.date ?? '-'} ~ ${data.dates.at(-1)?.date ?? '-'} (${data.dates.length}일) · 참여자 ${data.members.length}명${session ? ` · ${session.title}` : ''}`}
     actions={back}
   >
+    {confirmedRows.length > 0 && <Confirmed className="card" aria-labelledby="confirmed-title">
+      <h2 id="confirmed-title" style={{ fontSize: '1.05rem' }}>확정된 날짜</h2>
+      <ul className="confirmed">
+        {confirmedRows.map((row) => <li key={row.key}><strong>{row.date}</strong><span>{row.time}</span></li>)}
+      </ul>
+    </Confirmed>}
+
     <section className="card">
       <strong>공유 링크</strong>
       <p className="subtle">참여자에게 보내면 로그인 없이 자기 이름을 골라 응답할 수 있습니다.</p>
