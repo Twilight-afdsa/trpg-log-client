@@ -150,10 +150,17 @@ export interface ConfirmPollInput {
   items: { pollDateId: EntityId; startTime: string; endTime?: string | null }[];
 }
 // 공유 링크로 연 조율: 주최자·내부 ID 없이 제목·상태·현황만 옵니다.
+// 확정된 조율이 만든 일정의 날짜·시각(공유 링크용). endTime이 null이면 종료 시각 없음
+export interface ConfirmedDate {
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  endTime: string | null;
+}
 export interface SharedPoll extends PollParts {
   title: string;
   status: PollStatus;
   allYesDates: string[];
+  confirmedDates?: ConfirmedDate[]; // 확정 전에는 []. 이 필드가 없는 이전 서버 응답도 받을 수 있게 선택값
 }
 export interface SharedPollAnswerInput {
   memberId: EntityId;

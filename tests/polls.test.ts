@@ -173,3 +173,29 @@ test("확정 일괄 지정 결과: 성공한 일정은 수정값으로, 실패�
   assert.deepEqual(partial.events.map((e) => [e.id, e.categoryId]), [[1, 9], [2, null], [3, 9]]);
   assert.deepEqual(mergeApplied([], []), { events: [], failed: 0 });
 });
+
+import { confirmedDateRows } from "../src/utils/polls.ts";
+
+test("확정된 날짜: 필드가 없거나 비면 [](영역 숨김)", () => {
+  assert.deepEqual(confirmedDateRows(undefined), []);
+  assert.deepEqual(confirmedDateRows(null), []);
+  assert.deepEqual(confirmedDateRows([]), []);
+  assert.deepEqual(confirmedDateRows("2027-01-02"), []);
+});
+
+test("확정된 날짜: 날짜·시간 순으로 정렬하고 endTime이 null이면 시작 시간만 보여 준다", () => {
+  const rows = confirmedDateRows([
+    { date: "2027-01-09", startTime: "19:30", endTime: null },
+    { date: "2027-01-02", startTime: "20:00", endTime: "23:00" },
+  ]);
+  assert.deepEqual(rows.map(({ date, time }) => [date, time]), [
+    ["2027년 1월 2일 (토)", "20:00 ~ 23:00"],
+    ["2027년 1월 9일 (토)", "19:30"],
+  ]);
+  assert.equal(new Set(rows.map((row) => row.key)).size, 2);
+});
+
+test("확정된 날짜: 형식이 틀린 항목은 건너뛴다", () => {
+  const rows = confirmedDateRows([{ date: "2027-01-02", startTime: "20:00", endTime: "23:00" }, { date: "bad", startTime: "20:00" }, null, {}]);
+  assert.equal(rows.length, 1);
+});

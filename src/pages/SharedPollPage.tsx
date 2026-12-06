@@ -15,6 +15,7 @@ import {
   POLL_STATUS_LABEL,
   answersPayload,
   browserStorage,
+  confirmedDateRows,
   initialAnswers,
   initialMemoMode,
   memoText,
@@ -35,6 +36,26 @@ const isStatus = (error: unknown, status: number) => axios.isAxiosError(error) &
 const Wrap = styled.div`
   display: grid;
   gap: var(--space-4);
+  /* 확정된 날짜 목록: 날짜(굵게) + 시간, 왼쪽 2px 금색 선(장식) */
+  .confirmed {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+  }
+  .confirmed li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-left: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-muted);
+  }
+  .confirmed span {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
   h1 {
     font-size: 1.5rem;
   }
@@ -267,6 +288,7 @@ export default function SharedPollPage() {
     </section>;
   }
   const data = poll.data.data;
+  const confirmedRows = confirmedDateRows(data.confirmedDates);
   // 기억한 멤버가 이 조율에 없으면(삭제 등) 선택하지 않은 것으로 봅니다.
   const selected = data.members.some((member) => member.id === memberId) ? memberId : null;
   const choose = (id: number | null) => {
@@ -302,5 +324,14 @@ export default function SharedPollPage() {
         <h2>공통 가능일</h2>
         <PollSummary parts={data} />
       </section>}
+
+    {/* 확정된 날짜: 값이 있을 때만 보입니다(확정 전·서버 배포 전처럼 필드가 없거나 비면 숨김). */}
+    {confirmedRows.length > 0 && <section className="card" aria-labelledby="confirmed-title">
+      <h2 id="confirmed-title">확정된 날짜</h2>
+      <p className="subtle" style={{ margin: 'var(--space-1) 0 var(--space-3)' }}>방장이 아래 날짜로 일정을 확정했습니다.</p>
+      <ul className="confirmed">
+        {confirmedRows.map((row) => <li key={row.key}><strong>{row.date}</strong><span>{row.time}</span></li>)}
+      </ul>
+    </section>}
   </Wrap>;
 }

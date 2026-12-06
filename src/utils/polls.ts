@@ -1,5 +1,5 @@
 // 일정 조율 화면에서 쓰는 순수 함수입니다(브라우저·서버와 무관하게 tests/에서 검사).
-import type { EventInput, PlayEvent, PollAnswer, PollAnswerValue, PollDateSummary, PollMember } from '../types';
+import type { ConfirmedDate, EventInput, PlayEvent, PollAnswer, PollAnswerValue, PollDateSummary, PollMember } from '../types';
 import { addDays } from './calendar';
 
 export const ANSWER_LABEL: Record<PollAnswerValue, string> = { yes: '가능', maybe: '미정', no: '불가' };
@@ -177,4 +177,32 @@ export function mergeApplied(
     return event;
   });
   return { events, failed };
+}
+
+// ───────── 공유 링크의 확정된 날짜 ─────────
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+/**
+ * 공유 조회 응답의 confirmedDates를 화면용 목록으로 바꿉니다.
+ * 필드가 없거나(서버 배포 전) 배열이 아니면 [](영역 숨김), 형식이 틀린 항목은 건너뛰고 날짜·시작 시각 순으로 정렬합니다.
+ */
+export function confirmedDateRows(value: unknown): { key: string; date: string; time: string }[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is ConfirmedDate => !!item && typeof item === 'object'
+      && DATE_RE.test(String((item as ConfirmedDate).date)) && TIME_RE.test(String((item as ConfirmedDate).startTime)))
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
+    .map((item, index) => {
+      const [y, m, d] = item.date.split('-').map(Number) as [number, number, number];
+      const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      const end = typeof item.endTime === 'string' && TIME_RE.test(item.endTime) ? item.endTime : null;
+      return {
+        key: `${item.date}-${item.startTime}-${index}`,
+        date: `${y}년 ${m}월 ${d}일 (${weekday})`,
+        time: end ? `${item.startTime} ~ ${end}` : item.startTime,
+      };
+    });
 }
