@@ -1,5 +1,5 @@
 // 일정 조율 화면에서 쓰는 순수 함수입니다(브라우저·서버와 무관하게 tests/에서 검사).
-import type { PollAnswer, PollAnswerValue, PollDateSummary, PollMember } from '../types';
+import type { EventInput, PlayEvent, PollAnswer, PollAnswerValue, PollDateSummary, PollMember } from '../types';
 import { addDays } from './calendar';
 
 export const ANSWER_LABEL: Record<PollAnswerValue, string> = { yes: '가능', maybe: '미정', no: '불가' };
@@ -148,4 +148,33 @@ export function browserStorage(): KeyValueStorage | undefined {
   } catch {
     return undefined;
   }
+}
+
+// ───────── 확정 후 카테고리·세션 일괄 지정 ─────────
+// 서버 확정(confirm_poll)은 카테고리를 받지 않으므로, 확정 응답으로 받은 일정마다 기존 수정 API(PATCH /api/events/:id)로 넣습니다.
+
+/** 확정 폼의 select 값('' = 선택 안 함) → 일정 수정 내용. 둘 다 선택 안 했으면 null(수정 요청을 보내지 않음) */
+export function confirmExtras(categoryId: string, sessionId: string): Pick<EventInput, 'categoryId' | 'sessionId'> | null {
+  const extras: Pick<EventInput, 'categoryId' | 'sessionId'> = {};
+  if (categoryId) extras.categoryId = Number(categoryId);
+  if (sessionId) extras.sessionId = Number(sessionId);
+  return Object.keys(extras).length ? extras : null;
+}
+
+/**
+ * 확정으로 만든 일정들에 수정 결과를 합칩니다. 성공한 일정은 서버가 돌려준 값으로 바꾸고, 실패한 일정은 확정 때 값 그대로 둡니다.
+ * failed가 1 이상이면 화면에서 "일부 일정에 적용하지 못했습니다"를 안내합니다(확정 자체는 이미 끝남).
+ */
+export function mergeApplied(
+  created: readonly PlayEvent[],
+  results: readonly PromiseSettledResult<PlayEvent>[],
+): { events: PlayEvent[]; failed: number } {
+  let failed = 0;
+  const events = created.map((event, index) => {
+    const result = results[index];
+    if (result?.status === 'fulfilled') return result.value;
+    failed += 1;
+    return event;
+  });
+  return { events, failed };
 }

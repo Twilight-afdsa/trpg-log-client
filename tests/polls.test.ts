@@ -147,3 +147,29 @@ test("내 줄 메모는 응답·메모가 모두 없을 때만 바로 입력 상
   assert.equal(initialMemoMode(true, null), "view"); // 응답했는데 메모가 비어 있으면 "-" + 수정
   assert.equal(initialMemoMode(true, "주말만 가능"), "view");
 });
+
+import { confirmExtras, mergeApplied } from "../src/utils/polls.ts";
+import type { PlayEvent } from "../src/types/index.ts";
+
+test("확정 일괄 지정: 선택 안 하면 null(수정 요청 없음), 고른 것만 숫자로 보낸다", () => {
+  assert.equal(confirmExtras("", ""), null);
+  assert.deepEqual(confirmExtras("3", ""), { categoryId: 3 });
+  assert.deepEqual(confirmExtras("", "5"), { sessionId: 5 });
+  assert.deepEqual(confirmExtras("3", "5"), { categoryId: 3, sessionId: 5 });
+});
+
+test("확정 일괄 지정 결과: 성공한 일정은 수정값으로, 실패한 일정은 확정 값 그대로 두고 실패 수를 센다", () => {
+  const event = (id: number, categoryId: number | null = null) => ({ id, categoryId } as PlayEvent);
+  const created = [event(1), event(2), event(3)];
+  const all = mergeApplied(created, created.map((e) => ({ status: "fulfilled", value: event(e.id, 9) } as const)));
+  assert.equal(all.failed, 0);
+  assert.deepEqual(all.events.map((e) => e.categoryId), [9, 9, 9]);
+  const partial = mergeApplied(created, [
+    { status: "fulfilled", value: event(1, 9) },
+    { status: "rejected", reason: new Error("404") },
+    { status: "fulfilled", value: event(3, 9) },
+  ]);
+  assert.equal(partial.failed, 1);
+  assert.deepEqual(partial.events.map((e) => [e.id, e.categoryId]), [[1, 9], [2, null], [3, 9]]);
+  assert.deepEqual(mergeApplied([], []), { events: [], failed: 0 });
+});
