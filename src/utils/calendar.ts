@@ -1,6 +1,7 @@
 // 월간 달력에 쓰는 순수 함수입니다. 날짜는 항상 'YYYY-MM-DD' 문자열로 다룹니다.
 // toISOString은 UTC로 바꾸므로 한국 시간(UTC+9) 0~9시에 하루 전 날짜가 나옵니다. 그래서 쓰지 않습니다.
 import type { YearMonth } from './month';
+import type { PlayEvent } from '../types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -110,4 +111,15 @@ export type CreateKind = 'single' | 'bulk' | 'recurring';
 export function createKind(dateCount: number, repeat: boolean): CreateKind {
   if (repeat) return 'recurring';
   return dateCount <= 1 ? 'single' : 'bulk';
+}
+
+/** 조율 확정으로 만들어진 일정인지: 서버 confirm_poll이 events.poll_id를 채우고, 응답의 pollId로 옵니다. */
+export function isFromPoll(event: Pick<PlayEvent, 'pollId'>): boolean {
+  return event.pollId !== null && event.pollId !== undefined;
+}
+
+/** 달력 일정 칩의 클래스: 완료면 done(흐리게), 조율로 확정이면 from-poll(점선 테두리 + 표시) */
+export function eventChipClass(event: Pick<PlayEvent, 'status' | 'pollId'>): string | undefined {
+  const names = [event.status === 'done' && 'done', isFromPoll(event) && 'from-poll'].filter(Boolean);
+  return names.length ? names.join(' ') : undefined;
 }

@@ -122,3 +122,14 @@ test("선택 날짜 수와 반복 여부로 등록 방식을 정한다", () => {
   assert.equal(createKind(1, true), "recurring");
   assert.equal(createKind(3, true), "recurring");
 });
+
+import { eventChipClass, isFromPoll } from "../src/utils/calendar.ts";
+
+test("조율 확정 일정 구분: pollId가 있으면 from-poll, 완료면 done을 함께 붙인다", () => {
+  assert.equal(isFromPoll({ pollId: 3 }), true);
+  assert.equal(isFromPoll({ pollId: null }), false);
+  assert.equal(eventChipClass({ status: "planned", pollId: null }), undefined);
+  assert.equal(eventChipClass({ status: "done", pollId: null }), "done");
+  assert.equal(eventChipClass({ status: "planned", pollId: 3 }), "from-poll");
+  assert.equal(eventChipClass({ status: "done", pollId: 3 }), "done from-poll");
+});

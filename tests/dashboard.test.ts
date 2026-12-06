@@ -29,3 +29,27 @@ test("작성할 기록은 완료 일정 중 그 일정에 연결된 기록이 �
 test("작성할 기록 조회 범위는 오늘까지 92일(서버 한도)이다", () => {
   assert.deepEqual(recentRange("2026-12-05"), { from: "2026-09-05", to: "2026-12-05" });
 });
+
+import { upcomingEvents, UPCOMING_LIMIT } from "../src/utils/dashboard.ts";
+
+const at = (id: number, eventDate: string, startTime: string, status: PlayEvent["status"] = "planned") =>
+  ({ id, eventDate, startTime, status } as PlayEvent);
+
+test("다가오는 일정: 오늘 포함 이후, 완료 제외, 날짜·시각 순 최대 5개", () => {
+  const events = [
+    at(1, "2026-12-05", "20:00"), // 어제
+    at(2, "2026-12-06", "09:00", "done"), // 오늘이지만 완료
+    at(3, "2026-12-06", "21:00"),
+    at(4, "2026-12-06", "13:00", "in_progress"),
+    at(5, "2026-12-20", "20:00"),
+    at(6, "2026-12-10", "20:00"),
+    at(7, "2026-12-10", "19:00"),
+    at(8, "2027-01-02", "20:00"),
+    at(9, "2026-12-31", "20:00"),
+  ];
+  assert.deepEqual(upcomingEvents(events, "2026-12-06").map((e) => e.id), [4, 3, 7, 6, 5]);
+  assert.equal(UPCOMING_LIMIT, 5);
+  assert.deepEqual(upcomingEvents(events, "2026-12-06", 10).map((e) => e.id), [4, 3, 7, 6, 5, 9, 8]);
+  assert.deepEqual(upcomingEvents([], "2026-12-06"), []);
+  assert.deepEqual(upcomingEvents([at(1, "2026-12-01", "20:00")], "2026-12-06"), []);
+});

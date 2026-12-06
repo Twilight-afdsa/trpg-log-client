@@ -27,3 +27,16 @@ export function countRecordsToWrite(events: readonly PlayEvent[], records: reado
   const written = new Set(records.map((record) => record.eventId).filter((id) => id !== null));
   return events.filter((event) => event.status === 'done' && !written.has(event.id)).length;
 }
+
+export const UPCOMING_LIMIT = 5;
+/**
+ * 다가오는 일정 = 오늘 이후(오늘 포함) 일정 중 완료(done)가 아닌 것을 날짜·시작 시각 순으로 최대 5개.
+ * 오늘 일정은 시각이 지났어도 아직 완료 처리 전이면 보여 줍니다(진행 중일 수 있음).
+ * events는 대시보드 달력이 이미 조회한 목록(이번 달 달력 범위)이라, 그 범위 밖 일정은 들어오지 않습니다.
+ */
+export function upcomingEvents(events: readonly PlayEvent[], today: string, limit = UPCOMING_LIMIT): PlayEvent[] {
+  return events
+    .filter((event) => event.eventDate >= today && event.status !== 'done')
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.startTime.localeCompare(b.startTime) || a.id - b.id)
+    .slice(0, limit);
+}
