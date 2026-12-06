@@ -1,5 +1,7 @@
+import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import MonthCalendar from '../components/MonthCalendar';
 import Page from '../components/Page';
 import StatCard from '../components/StatCard';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,10 +14,30 @@ import { monthRange, yearMonthOf } from '../utils/month';
 // - 이번 달 플레이: 이번 달 일정 중 완료(done) 수
 // - 조율 중: 내 조율 중 open 수
 // - 작성할 기록: 최근 92일(서버 조회 한도) 완료 일정 중 그 일정에 연결된 기록이 없는 수
+// 아래 달력은 공용 MonthCalendar를 이번 달 고정(월 이동 없음)·날짜 선택 없이 씁니다. 칩을 누르면 일정 상세로 갑니다.
+// 맨 위 환영 문구: 이름 + 오늘 날짜. 이름 아래 2px 금색 밑줄.
+const Welcome = styled.section`
+  display: grid;
+  gap: var(--space-1);
+  h2 {
+    font-size: var(--font-size-xl);
+  }
+  h2 em {
+    font-style: normal;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) left 95% / 100% 2px no-repeat;
+  }
+  p {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+`;
+const todayLabel = (date: Date) => date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const today = localDateString(new Date());
-  const month = monthRange(yearMonthOf(new Date()));
+  const thisMonth = yearMonthOf(new Date());
+  const month = monthRange(thisMonth);
   const recent = recentRange(today);
   // 같은 키를 쓰는 달력·기록 화면과 캐시를 나눠 씁니다.
   const monthEvents = useQuery({
@@ -44,6 +66,10 @@ export default function DashboardPage() {
       <Link className="btn-primary" to="/calendar?panel=create">+ 일정 등록</Link>
     </>}
   >
+    <Welcome>
+      <h2><em>{user?.name ?? '플레이어'}</em>님, 환영합니다.</h2>
+      <p>오늘은 {todayLabel(new Date())}입니다. 이번 달 플레이와 조율 현황을 확인하세요.</p>
+    </Welcome>
     <div className="grid-3">
       <StatCard label="이번 달 플레이" value={show(monthEvents, () => countMonthPlays(monthEvents.data?.data ?? []))}
         hint={monthEvents.isError ? '일정을 불러오지 못했습니다.' : <>이번 달 완료한 일정 · <Link to="/calendar">달력 보기</Link></>} />
@@ -53,8 +79,9 @@ export default function DashboardPage() {
         value={show(toWriteQuery, () => countRecordsToWrite(recentDone.data?.data ?? [], records.data?.data ?? []))}
         hint={toWriteQuery.isError ? '일정이나 기록을 불러오지 못했습니다.' : <>최근 92일 완료 일정 중 기록이 없는 수 · <Link to="/records">기록 쓰기</Link></>} />
     </div>
-    <section className="card notice">
-      <p>{user?.name ?? '사용자'}님, 환영합니다. 이번 달 일정 달력은 다음 단계에서 이 자리에 표시됩니다.</p>
+    <section className="card" aria-label="이번 달 일정">
+      <MonthCalendar month={thisMonth} linkEvents compact maxChips={2} emptyText="이번 달 일정이 없습니다."
+        toolbarExtra={<Link to="/calendar">내 달력에서 보기 →</Link>} />
     </section>
   </Page>;
 }

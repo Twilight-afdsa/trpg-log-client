@@ -51,9 +51,14 @@ const Wrap = styled.div`
     color: var(--color-text);
     font: inherit;
     text-align: left;
+    transition: transform var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
   }
   button.cell {
     cursor: pointer;
+  }
+  /* 칸을 누를 때 살짝 눌리는 효과 */
+  button.cell:active:not(:disabled) {
+    transform: scale(0.95);
   }
   button.cell:disabled {
     cursor: default;
@@ -64,11 +69,11 @@ const Wrap = styled.div`
     color: var(--color-text-subtle);
   }
   .cell .day {
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
   }
   .cell .text {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -96,18 +101,17 @@ const Wrap = styled.div`
   .cell.maybe .text {
     color: var(--color-text-muted);
   }
-  /* 공통 가능일: all = 응답한 모두 가능(진하게), maybe-all = 미정 섞임(연하게) */
+  /* 공통 가능일(금색 선): all = 응답한 모두 가능(연한 금색 바탕 + 2px 금색 테두리), maybe-all = 미정 섞임(1px 점선) */
   .cell.all {
-    border-color: var(--color-success);
-    background: var(--color-success);
-    color: #fff;
+    border: 2px solid var(--color-common);
+    background: var(--color-common-soft);
+    color: var(--color-on-common);
   }
   .cell.maybe-all {
-    border-color: var(--color-success);
-    background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+    border: 1px dashed var(--color-common);
   }
   .cell.maybe-all .text {
-    color: var(--color-success);
+    color: var(--color-on-common);
   }
   .cell.selected {
     outline: 3px solid var(--color-primary);

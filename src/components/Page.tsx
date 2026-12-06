@@ -13,7 +13,7 @@ const Header = styled.header`
   p {
     margin-top: var(--space-1);
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
   }
   @media (max-width: 700px) {
     flex-direction: column;
@@ -50,6 +50,7 @@ export default function Page({ title, subtitle, actions, children }: PageProps) 
       </div>
       {actions && <Actions>{actions}</Actions>}
     </Header>
-    <Body>{children}</Body>
+    {/* 페이지 진입 시 위로 살짝 떠오르며 나타납니다(App.css .page-enter). 화면을 옮기면 Page가 새로 그려져 다시 재생됩니다. */}
+    <Body className="page-enter">{children}</Body>
   </>;
 }

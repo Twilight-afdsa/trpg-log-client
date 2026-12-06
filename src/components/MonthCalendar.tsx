@@ -13,6 +13,7 @@ import type { PlayEvent } from '../types';
 // - onCellClick이 있으면 칸을 눌러 날짜를 고를 수 있습니다(선택 상태는 부모가 가집니다).
 // - selectedDates: 강조할 날짜, preview: 아직 등록 전인 미리보기 칩(기존 일정과 다른 색)
 // - linkEvents: true면 일정 칩이 상세(/events/:id) 링크, false면 읽기 전용 표시
+// - onMonthChange가 없으면 이전/다음/오늘 버튼 없이 그 달만 보여 줍니다(대시보드).
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const Toolbar = styled.div`
@@ -30,7 +31,7 @@ const Toolbar = styled.div`
   h2 {
     min-width: 120px;
     margin: 0 var(--space-2);
-    font-size: 1.15rem;
+    font-size: var(--font-size-lg);
   }
 `;
 const Grid = styled.div`
@@ -41,7 +42,7 @@ const Grid = styled.div`
   .head {
     padding: var(--space-2);
     text-align: center;
-    font-size: 0.8rem;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
     border-right: 1px solid var(--color-border);
@@ -68,14 +69,19 @@ const Cell = styled.div`
   &.out {
     background: var(--color-surface-muted);
   }
+  transition: background var(--duration-fast), transform var(--duration-fast);
   &.clickable {
     cursor: pointer;
+  }
+  /* 날짜 칸을 눌러 고를 때 살짝 눌리는 효과 */
+  &.clickable:active {
+    transform: scale(0.97);
   }
   &.clickable:hover {
     background: var(--color-badge-bg);
   }
   &.selected {
-    background: var(--color-badge-bg);
+    background: var(--color-primary-soft);
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
   }
@@ -85,7 +91,7 @@ const Cell = styled.div`
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text);
   }
@@ -95,9 +101,10 @@ const Cell = styled.div`
   .day.today {
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
   }
   .more {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
   @media (max-width: 700px) {
@@ -114,10 +121,12 @@ const chipStyle = `
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   color: var(--color-text);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   line-height: 1.35;
   text-decoration: none;
   overflow: hidden;
+  /* 칩이 나타날 때 작게 시작해 커집니다(App.css pop-in) */
+  animation: pop-in var(--duration-base) var(--ease-out) both;
   &.done {
     opacity: 0.6;
   }
@@ -162,7 +171,7 @@ export interface CalendarPreview {
 
 interface MonthCalendarProps {
   month: YearMonth;
-  onMonthChange: (next: YearMonth) => void;
+  onMonthChange?: (next: YearMonth) => void;
   onCellClick?: (date: string) => void;
   selectedDates?: readonly string[];
   preview?: CalendarPreview;
@@ -213,10 +222,12 @@ export default function MonthCalendar({
   return <div>
     <Toolbar>
       <div className="nav">
-        <button type="button" className="btn" onClick={() => onMonthChange(addMonths(month, -1))} aria-label="이전 달">이전</button>
+        {onMonthChange && <button type="button" className="btn" onClick={() => onMonthChange(addMonths(month, -1))} aria-label="이전 달">이전</button>}
         <h2>{month.year}년 {month.month}월</h2>
-        <button type="button" className="btn" onClick={() => onMonthChange(addMonths(month, 1))} aria-label="다음 달">다음</button>
-        <button type="button" className="btn" onClick={() => onMonthChange(yearMonthOf(new Date()))}>오늘</button>
+        {onMonthChange && <>
+          <button type="button" className="btn" onClick={() => onMonthChange(addMonths(month, 1))} aria-label="다음 달">다음</button>
+          <button type="button" className="btn" onClick={() => onMonthChange(yearMonthOf(new Date()))}>오늘</button>
+        </>}
       </div>
       {toolbarExtra}
     </Toolbar>

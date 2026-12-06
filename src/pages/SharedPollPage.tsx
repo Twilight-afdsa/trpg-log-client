@@ -63,7 +63,7 @@ const Wrap = styled.div`
   .mode button[aria-pressed='true'] {
     border-color: var(--color-text-muted);
     background: var(--color-text-muted);
-    color: #fff;
+    color: var(--color-on-primary);
   }
   .memo-edit {
     display: grid;
@@ -198,9 +198,9 @@ function AnswerForm({ token, poll, memberId }: { token: string; poll: SharedPoll
         return { className: answer, text: answer === 'no' ? '불가능' : ANSWER_LABEL[answer] };
       }}
       legend={<>
-        <span><i style={{ background: 'color-mix(in srgb, var(--color-success) 16%, white)', borderColor: 'var(--color-success)' }} />가능</span>
-        <span><i style={{ background: 'color-mix(in srgb, var(--color-danger) 14%, white)', borderColor: 'var(--color-danger)' }} />불가능</span>
-        <span><i style={{ background: 'repeating-linear-gradient(135deg, #eee 0 3px, #fff 3px 6px)' }} />미정</span>
+        <span><i style={{ background: 'color-mix(in srgb, var(--color-success) 16%, var(--color-surface))', borderColor: 'var(--color-success)' }} />가능</span>
+        <span><i style={{ background: 'color-mix(in srgb, var(--color-danger) 14%, var(--color-surface))', borderColor: 'var(--color-danger)' }} />불가능</span>
+        <span><i style={{ background: 'repeating-linear-gradient(135deg, var(--color-border) 0 3px, var(--color-surface) 3px 6px)' }} />미정</span>
       </>}
     />
     {open && <p className="subtle" style={{ marginTop: 'var(--space-3)' }}>

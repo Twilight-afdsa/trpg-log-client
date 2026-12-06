@@ -89,8 +89,8 @@ export default function PollSummary({ parts, highlightMemberId, selectedIds, onT
         };
       }}
       legend={<>
-        <span><i style={{ background: 'var(--color-success)' }} />응답한 모두 가능</span>
-        <span><i style={{ background: 'color-mix(in srgb, var(--color-success) 14%, white)' }} />미정 섞임</span>
+        <span><i style={{ background: 'var(--color-common-soft)', border: '2px solid var(--color-common)' }} />응답한 모두 가능</span>
+        <span><i style={{ border: '1px dashed var(--color-common)' }} />미정 섞임</span>
         {onToggleSelect && <span><i style={{ outline: '3px solid var(--color-primary)' }} />확정할 날짜</span>}
       </>}
     />

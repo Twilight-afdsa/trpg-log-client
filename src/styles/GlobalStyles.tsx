@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { Global, css } from '@emotion/react';
 
-// 기본 HTML 요소(링크·제목·폼·표)의 모양입니다. 색·모서리는 index.css의 디자인 토큰을 씁니다.
+// 기본 HTML 요소(링크·제목·폼·표)의 모양입니다. 색·글자·모서리는 styles/theme.css의 디자인 토큰을 씁니다.
 const GlobalStyles = () => (
   <Global
     styles={css`
@@ -17,17 +17,20 @@ const GlobalStyles = () => (
       h2,
       h3 {
         color: var(--color-text);
-        line-height: 1.3;
-        letter-spacing: -0.01em;
+        font-weight: var(--font-weight-heading);
+        line-height: var(--line-height-heading);
+        letter-spacing: var(--letter-spacing-heading);
+        word-break: keep-all;
       }
       h1 {
-        font-size: 1.6rem;
+        font-size: var(--font-size-2xl);
       }
       h2 {
-        font-size: 1.25rem;
+        font-size: var(--font-size-xl);
       }
       h3 {
-        font-size: 1.05rem;
+        font-size: var(--font-size-lg);
+        font-weight: 700;
       }
       img {
         max-width: 100%;
@@ -41,7 +44,7 @@ const GlobalStyles = () => (
       label {
         display: grid;
         gap: var(--space-1);
-        font-size: 0.9rem;
+        font-size: var(--font-size-sm);
         font-weight: 600;
         color: var(--color-text);
       }
@@ -57,6 +60,12 @@ const GlobalStyles = () => (
         color: var(--color-text);
         font: inherit;
         font-weight: 400;
+        transition: border-color var(--duration-fast);
+      }
+      input:hover,
+      select:hover,
+      textarea:hover {
+        border-color: var(--color-text-subtle);
       }
       input:focus-visible,
       select:focus-visible,
@@ -84,7 +93,7 @@ const GlobalStyles = () => (
       }
       th {
         color: var(--color-text-muted);
-        font-size: 0.85rem;
+        font-size: var(--font-size-sm);
         font-weight: 600;
         background: var(--color-surface-muted);
       }

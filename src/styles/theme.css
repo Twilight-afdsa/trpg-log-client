@@ -1,0 +1,92 @@
+/*
+ * 디자인 토큰(테마): 색·글자·간격·모서리·그림자·움직임 값은 이 파일 한 곳에만 둡니다.
+ * 컨셉: 밝고 단정한 "남색 + 금색". 바탕은 흰색·연회색, 주색은 남색, 금색은 작은 강조에만 씁니다.
+ * 금색은 흰 바탕 위 글자색으로 쓰지 않습니다(가독성). 배경·밑줄·막대·점·윤곽선에만 씁니다.
+ */
+:root {
+  /* 바탕·면 */
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f9fb;
+  --color-bg-tint: #e9edf6; /* 연한 청회색(히어로 그라데이션 끝) */
+  --color-border: #e5e8ef;
+  --color-border-strong: #d2d7e2;
+
+  /* 주색(남색): 글자·주요 버튼·로고·현재 메뉴 */
+  --color-primary: #1e2a5a;
+  --color-primary-hover: #2a3a78;
+  --color-primary-soft: #eceff8; /* 현재 메뉴 배경 등 연한 남색 */
+  --color-on-primary: #ffffff;
+
+  /* 포인트(금색 #cfbc61): 공통 가능일 테두리, 현재 메뉴 막대, 장식, 얇은 밑줄. 선 굵기는 3px 이하로 씁니다.
+     밝은·어두운 변형은 이 색에서 color-mix로 파생합니다. */
+  --color-accent: #cfbc61;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  --color-accent-strong: color-mix(in srgb, var(--color-accent) 80%, #000);
+
+  /* 글자 */
+  --color-text: #1e2a5a;
+  --color-text-muted: #5d6579;
+  --color-text-subtle: #8f96a8;
+  --color-badge-bg: #f0f2f7;
+
+  /* 상태 */
+  --color-danger: #c0392b;
+  --color-danger-bg: #fdf1f0;
+  --color-success: #1e7a4f;
+  /* 공통 가능일: 연한 금색 바탕 + 금색 테두리(3px 이하) + 남색 글자 */
+  --color-common: var(--color-accent);
+  --color-common-soft: var(--color-accent-soft);
+  --color-on-common: var(--color-primary);
+
+  /* 히어로 배경: 흰색 → 연한 청회색 */
+  --gradient-hero: linear-gradient(165deg, var(--color-surface) 0%, var(--color-surface) 35%, var(--color-bg-tint) 100%);
+
+  /* 덮개(모바일 메뉴 뒤 배경) */
+  --color-overlay: rgba(30, 42, 90, 0.35);
+
+  /* 글자 */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif;
+  --font-size-base: 15px;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.85rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.15rem;
+  --font-size-xl: 1.4rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-display: clamp(2rem, 4.6vw, 3rem);
+  --line-height-body: 1.6;
+  --line-height-heading: 1.25;
+  --letter-spacing-heading: -0.025em;
+  --font-weight-heading: 800;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* 둥근 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* 그림자 */
+  --shadow-card: 0 1px 2px rgba(30, 42, 90, 0.05);
+  --shadow-hover: 0 10px 24px -12px rgba(30, 42, 90, 0.28);
+  --shadow-overlay: 0 0 40px rgba(30, 42, 90, 0.2);
+
+  /* 움직임 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 0.15s;
+  --duration-base: 0.25s;
+
+  /* 레이아웃 */
+  --sidebar-width: 260px;
+}

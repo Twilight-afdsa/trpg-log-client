@@ -227,7 +227,7 @@ export default function RecordsPage() {
             <div className="meta">
               <span className="badge">{session?.title ?? '세션 없음'}</span>
               <span className="badge" style={record.visibility === 'public'
-                ? undefined : { background: 'var(--color-text-muted)', color: '#fff' }}>
+                ? undefined : { background: 'var(--color-text-muted)', color: 'var(--color-on-primary)' }}>
                 {record.visibility === 'protected' ? '🔒 ' : ''}{VISIBILITY_LABEL[record.visibility]}
               </span>
               <span className="subtle">{dateLabel(record.createdAt)}</span>

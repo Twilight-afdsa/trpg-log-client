@@ -57,7 +57,7 @@ const AccountPanel = styled.section`
   section[aria-label='소셜 로그인'] button {
     width: 100%;
     border: none;
-    color: #ffffff;
+    color: var(--color-on-primary);
   }
   button:disabled {
     opacity: 0.5;

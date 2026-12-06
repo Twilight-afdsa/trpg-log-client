@@ -36,7 +36,7 @@ const Sidebar = styled.aside<{ isOpen: boolean }>`
     width: min(var(--sidebar-width), 85vw);
     transform: translateX(${(p) => (p.isOpen ? '0' : '-100%')});
     transition: transform 0.2s ease;
-    box-shadow: ${(p) => (p.isOpen ? '0 0 40px rgba(16, 25, 45, 0.2)' : 'none')};
+    box-shadow: ${(p) => (p.isOpen ? 'var(--shadow-overlay)' : 'none')};
   }
 `;
 const Backdrop = styled.button`
@@ -47,51 +47,57 @@ const Backdrop = styled.button`
     inset: 0;
     z-index: 10;
     border: none;
-    background: rgba(16, 25, 45, 0.35);
+    background: var(--color-overlay);
   }
 `;
 const MenuLabel = styled.p`
   padding: 0 var(--space-3);
   color: var(--color-text-subtle);
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 `;
 const Nav = styled.nav`
   display: grid;
   gap: var(--space-1);
 `;
+// 현재 메뉴: 연한 남색 배경 + 남색 굵은 글자 + 왼쪽 금색 막대. hover: 연회색 배경 + 오른쪽으로 살짝 이동.
 const MenuLink = styled(NavLink)`
+  position: relative;
   display: block;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-weight: 500;
+  transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out);
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    transform: translateY(-50%);
+    transition: height var(--duration-base) var(--ease-out);
+  }
   &:hover {
     background: var(--color-surface-muted);
     color: var(--color-text);
+    transform: translateX(2px);
   }
   &.active {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
     font-weight: 700;
   }
-`;
-const Upcoming = styled.div`
-  margin-top: auto;
-  display: grid;
-  gap: var(--space-1);
-  small {
-    color: var(--color-text-subtle);
-    font-size: 0.75rem;
-  }
-  strong {
-    color: var(--color-text);
-    font-size: 0.95rem;
-  }
-  p {
-    font-size: 0.8rem;
+  &.active::before {
+    height: 60%;
   }
 `;
 const UserBox = styled.div`
+  margin-top: auto; /* 사용자 정보를 사이드바 맨 아래에 붙입니다 */
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
@@ -120,13 +126,13 @@ const UserBox = styled.div`
   }
   small {
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-xs);
   }
   button {
     border: none;
     background: none;
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-xs);
     cursor: pointer;
     text-decoration: underline;
   }
@@ -175,11 +181,6 @@ export default function AppLayout() {
           {items.map((item) => <MenuLink key={item.to} to={item.to} onClick={close}>{item.label}</MenuLink>)}
         </Nav>
       </div>
-      <Upcoming className="card-dashed">
-        <small>3단계 예정</small>
-        <strong>공동 기록 · 공수표</strong>
-        <p>함께 쓰는 세션 기록과 플레이 시간 정산 기능</p>
-      </Upcoming>
       {user && <UserBox>
         <span aria-hidden="true">{(user.name || '?').slice(0, 1)}</span>
         <div>
